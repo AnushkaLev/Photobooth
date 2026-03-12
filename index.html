@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foto Automat</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Playfair+Display:ital,wght@0,700;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: #ffffff;
+    font-family: 'Courier Prime', monospace;
+    overflow: hidden;
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .page {
+    display: none;
+    width: 100vw; height: 100vh;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .page.active { display: flex; }
+
+  /* ── OAK WOOD TEXTURE ── */
+  .wood-texture {
+    background:
+      repeating-linear-gradient(179deg,
+        transparent 0px, transparent 1px,
+        rgba(0,0,0,0.045) 1px, rgba(0,0,0,0.045) 2px,
+        transparent 2px, transparent 5px,
+        rgba(255,255,255,0.03) 5px, rgba(255,255,255,0.03) 6px,
+        transparent 6px, transparent 14px,
+        rgba(0,0,0,0.06) 14px, rgba(0,0,0,0.06) 15px,
+        transparent 15px, transparent 23px,
+        rgba(255,255,255,0.025) 23px, rgba(255,255,255,0.025) 24px,
+        transparent 24px, transparent 34px
+      ),
+      radial-gradient(ellipse 55% 35% at 28% 62%, rgba(110,60,5,0.18) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 28% at 78% 28%, rgba(85,45,3,0.13) 0%, transparent 65%),
+      linear-gradient(91deg,
+        #6b4910 0%, #9e7018 8%, #c89428 18%,
+        #d3a138 26%, #b78020 36%, #deb048 44%,
+        #c99030 52%, #af7820 60%, #d3a035 68%,
+        #be8c28 76%, #9e6818 86%, #c39030 93%, #895c14 100%
+      );
+  }
+  .wood-texture::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(181deg,
+      transparent 0px, transparent 4px,
+      rgba(70,35,0,0.065) 4px, rgba(70,35,0,0.065) 5px,
+      transparent 5px, transparent 11px,
+      rgba(190,140,40,0.04) 11px, rgba(190,140,40,0.04) 12px,
+      transparent 12px, transparent 20px
+    );
+    pointer-events: none;
+  }
+
+  /* ═══ PAGE 1 ═══ */
+  #page1 { background: #ffffff; }
+
+  .booth-wrapper { display: flex; flex-direction: column; align-items: center; }
+
+  .booth-sign {
+    background: #111; border: 3px solid #555; border-radius: 6px;
+    padding: 10px 40px; margin-bottom: -4px; position: relative; z-index: 2;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+  .booth-sign h1 {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: 2.8rem; color: #f5f0e8; letter-spacing: 2px;
+  }
+
+  .booth-body {
+    width: 480px; height: 560px;
+    background: linear-gradient(180deg, #888 0%, #aaa 5%, #888 10%, #aaa 50%, #777 100%);
+    border: 4px solid #666; border-radius: 4px;
+    display: grid; grid-template-columns: 200px 1fr;
+    box-shadow: -8px 0 20px rgba(0,0,0,0.15), 8px 0 20px rgba(0,0,0,0.15), 0 20px 40px rgba(0,0,0,0.2);
+  }
+
+  .booth-left {
+    display: flex; flex-direction: column;
+    background: linear-gradient(90deg, #888 0%, #aaa 50%, #999 100%);
+    border-right: 3px solid #666;
+  }
+
+  .booth-panel-top {
+    background: #111; padding: 16px 12px 12px;
+    border-bottom: 3px solid #555;
+  }
+  .panel-title {
+    font-family: 'Special Elite', cursive; color: #f5f0e8;
+    font-size: 0.75rem; letter-spacing: 3px; text-align: center; margin-bottom: 2px;
+  }
+  .panel-automat {
+    font-family: 'Special Elite', cursive; color: #f5f0e8;
+    font-size: 1.6rem; letter-spacing: 4px; text-align: center; font-weight: bold; margin-bottom: 8px;
+  }
+  .film-strip-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .film-mini {
+    width: 28px; height: 36px; background: #222; border: 1px solid #444;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.4rem; color: #888; flex-shrink: 0;
+  }
+  .four-label {
+    font-family: 'Special Elite', cursive; color: #7dc4c4;
+    font-size: 2.8rem; font-weight: bold; line-height: 1;
+  }
+  .poses-label { text-align: center; flex: 1; }
+  .poses-label span {
+    display: block; font-family: 'Special Elite', cursive; color: #f5f0e8;
+    font-size: 0.52rem; letter-spacing: 1px; line-height: 1.5;
+  }
+
+  /* Wood section on left panel */
+  .booth-wood-section {
+    flex: 1; position: relative; overflow: hidden;
+    border-top: 2px solid #5c4a1e; border-bottom: 2px solid #5c4a1e;
+  }
+
+  .coin-slot-area {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px;
+    background: linear-gradient(90deg, #888 0%, #aaa 50%, #999 100%);
+    border-top: 2px solid #666;
+  }
+  .photo-slot-outer {
+    width: 70px; background: #1a1a1a; border: 3px solid #888;
+    border-radius: 2px; padding: 4px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+  }
+  .photo-slot-label {
+    font-family: 'Special Elite', cursive; color: #ccc;
+    font-size: 0.35rem; letter-spacing: 1px; text-align: center;
+    margin-bottom: 4px; line-height: 1.3;
+  }
+  .photo-slot-inner {
+    width: 100%; height: 80px; background: #0d0d0d;
+    border: 1px solid #444; position: relative; overflow: hidden;
+  }
+  .photo-slot-divider { position: absolute; top: 40%; left: 10%; right: 10%; height: 2px; background: #444; }
+  .slot-left-line  { position: absolute; top:0; bottom:0; left:30%;  width:2px; background:#333; }
+  .slot-right-line { position: absolute; top:0; bottom:0; right:30%; width:2px; background:#333; }
+
+  /* RED CURTAIN */
+  .booth-right { position: relative; overflow: hidden; background: #e8e0d5; }
+  .curtain-container {
+    position: absolute; top:0; left:0; right:0; bottom:0;
+    display: flex; align-items: stretch;
+  }
+  .curtain-left, .curtain-right {
+    width: 50%;
+    background: linear-gradient(180deg,
+      #8b0000 0%, #a50000 15%, #7a0000 35%,
+      #9a0000 55%, #6e0000 75%, #8b0000 100%);
+    position: relative;
+    transition: transform 1.2s cubic-bezier(0.77,0,0.18,1);
+  }
+  .curtain-left::after, .curtain-right::after {
+    content: ''; position: absolute; top:0; bottom:0; width:100%;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,255,255,0.06) 0px, transparent 3px,
+      rgba(0,0,0,0.15) 7px, transparent 11px
+    );
+  }
+  .curtain-left  { transform-origin: left;  border-right: 2px solid #5a0000; }
+  .curtain-right { transform-origin: right; border-left:  2px solid #5a0000; }
+  .booth-open .curtain-left  { transform: scaleX(0); }
+  .booth-open .curtain-right { transform: scaleX(0); }
+
+  /* STOOL */
+  .booth-interior {
+    position: absolute; top:0; left:0; right:0; bottom:0;
+    background: linear-gradient(180deg, #ddd 0%, #eee 50%, #ccc 100%);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px;
+  }
+  .stool-group { display: flex; flex-direction: column; align-items: center; }
+  .stool-seat {
+    width: 48px; height: 10px;
+    background: radial-gradient(ellipse at 50% 30%, #b8b8b8, #888);
+    border-radius: 50%; border: 1px solid #777;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  }
+  .stool-leg {
+    width: 5px; height: 42px;
+    background: linear-gradient(180deg, #999, #777);
+    border-radius: 2px;
+  }
+  .stool-foot {
+    width: 32px; height: 5px;
+    background: linear-gradient(90deg, #888, #aaa, #888);
+    border-radius: 2px;
+  }
+
+  .enter-btn {
+    position: absolute; top:50%; left:50%; transform: translate(-50%,-50%);
+    background: rgba(245,240,232,0.96); border: 2px solid #1a1a1a; border-radius: 2px;
+    padding: 10px 20px; font-family: 'Special Elite', cursive; font-size: 1rem;
+    letter-spacing: 3px; cursor: pointer; z-index: 10; text-transform: uppercase;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.35);
+    animation: enterpulse 2s infinite;
+    transition: all 0.2s;
+  }
+  .enter-btn:hover {
+    background: #1a1a1a; color: #f5f0e8;
+    transform: translate(-50%,-50%) scale(1.05); animation: none;
+  }
+  @keyframes enterpulse {
+    0%,100% { box-shadow: 0 4px 15px rgba(0,0,0,0.35); }
+    50%      { box-shadow: 0 4px 24px rgba(139,0,0,0.45), 0 0 0 4px rgba(139,0,0,0.12); }
+  }
+
+  .booth-bottom-strip {
+    width: 480px; height: 30px;
+    background: linear-gradient(180deg, #888, #666, #444);
+    border: 2px solid #555; border-top: none;
+    display: flex; align-items: center; justify-content: center; gap: 20px;
+  }
+  .bottom-dot { width:8px; height:8px; border-radius:50%; background:#888; border:1px solid #aaa; }
+
+  /* ═══ PAGE 2 ═══ */
+  #page2 { background: #f5f0e8; }
+
+  .camera-booth-frame {
+    width: 520px;
+    background: linear-gradient(135deg, #999, #bbb, #aaa, #888);
+    border: 4px solid #666; border-radius: 4px; overflow: hidden;
+    box-shadow: -6px 6px 30px rgba(0,0,0,0.2), 6px -6px 20px rgba(0,0,0,0.1);
+  }
+  .cam-top-panel {
+    background: #111; padding: 10px 16px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid #555;
+  }
+  .logo-text { font-family: 'Special Elite', cursive; color: #f5f0e8; font-size: 0.7rem; letter-spacing: 3px; }
+  .logo-big { font-size: 1.1rem; letter-spacing: 4px; display: block; }
+  .cam-indicator { width:12px; height:12px; border-radius:50%; background:#333; border:1px solid #555; }
+  .cam-indicator.green { background:#44ff44; box-shadow:0 0 8px #44ff44; animation:blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .cam-wood-row { height:14px; position:relative; overflow:hidden; border-top:2px solid #5c4a1e; border-bottom:2px solid #5c4a1e; }
+
+  .cam-main { display:grid; grid-template-columns:1fr 120px; background:linear-gradient(180deg,#aaa,#bbb,#aaa); }
+
+  .camera-view-section { padding:16px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+
+  .camera-frame-outer {
+    width:100%; background:#1a1a1a; border:4px solid #555; border-radius:2px;
+    padding:6px; box-shadow:inset 0 0 20px rgba(0,0,0,0.8);
+  }
+  .camera-frame-inner { width:100%; aspect-ratio:3/4; background:#000; position:relative; overflow:hidden; }
+  #videoFeed { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:none; }
+  .cam-placeholder {
+    width:100%; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:#1a1a1a; gap:8px;
+  }
+  .cam-placeholder .cam-icon { font-size:3rem; opacity:0.3; }
+  .cam-placeholder p { font-family:'Special Elite',cursive; color:#555; font-size:0.7rem; letter-spacing:2px; text-align:center; white-space:pre-line; }
+  .countdown-overlay {
+    position:absolute; top:0; left:0; right:0; bottom:0; display:none;
+    align-items:center; justify-content:center;
+    font-family:'Playfair Display',serif; font-size:8rem; color:rgba(255,255,255,0.9);
+    text-shadow:0 0 40px rgba(255,255,255,0.5); background:rgba(0,0,0,0.3); z-index:5;
+  }
+  .photo-flash { position:absolute; top:0; left:0; right:0; bottom:0; background:white; opacity:0; z-index:6; pointer-events:none; transition:opacity 0.1s; }
+  .flash-active { opacity:1 !important; transition:opacity 0.05s !important; }
+
+  .cam-buttons { display:flex; gap:8px; width:100%; }
+  .cam-btn {
+    flex:1; background:#f5f0e8; border:2px solid #1a1a1a; border-radius:2px;
+    padding:8px 6px; font-family:'Special Elite',cursive; font-size:0.75rem; letter-spacing:1px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:all 0.15s;
+  }
+  .cam-btn:hover:not(:disabled) { background:#1a1a1a; color:#f5f0e8; }
+  .cam-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+  .steps-row { display:flex; width:100%; border:2px solid #1a1a1a; border-radius:2px; overflow:hidden; background:#f5f0e8; }
+  .step-item { flex:1; padding:6px 4px; border-right:1px solid #1a1a1a; text-align:center; }
+  .step-item:last-child { border-right:none; }
+  .step-num { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; }
+  .step-text { font-family:'Special Elite',cursive; font-size:0.5rem; letter-spacing:0.5px; color:#333; line-height:1.4; }
+
+  .status-msg { font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:2px; color:#333; text-align:center; height:20px; }
+
+  /* Right wood panel */
+  .cam-right-panel {
+    position:relative; overflow:hidden;
+    border-left:3px solid #5c4a1e;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    padding:16px 8px; gap:14px;
+  }
+
+  /* Photo progress */
+  .progress-label { font-family:'Special Elite',cursive; font-size:0.45rem; color:#f5f0e8; letter-spacing:1px; background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:1px; }
+  .progress-dots { display:flex; gap:4px; margin-top:3px; }
+  .progress-dot { width:10px; height:10px; border-radius:50%; background:#333; border:1px solid #555; transition:all 0.3s; }
+  .progress-dot.done { background:#f5f0e8; border-color:#f5f0e8; box-shadow:0 0 6px rgba(245,240,232,0.8); }
+
+  /* Coin slot on cam page */
+  .cam-coin-slot { width:58px; background:#1a1a1a; border:3px solid #888; border-radius:2px; padding:6px 4px; box-shadow:inset 0 2px 8px rgba(0,0,0,0.8); text-align:center; }
+  .cam-coin-slot .slot-label { font-family:'Special Elite',cursive; color:#ccc; font-size:0.35rem; letter-spacing:0.5px; line-height:1.3; margin-bottom:4px; display:block; }
+  .cam-coin-slot .slot-opening { width:100%; height:6px; background:#000; border:1px solid #555; border-radius:1px; }
+  .coin-ready-msg { display:none; margin-top:4px; font-family:'Special Elite',cursive; font-size:0.38rem; color:#44ff44; text-align:center; letter-spacing:0.5px; animation:blink 1s infinite; }
+
+  /* Euro coin */
+  .euro-coin {
+    width:48px; height:48px; border-radius:50%; position:relative; cursor:grab;
+    background: radial-gradient(circle at 38% 38%, #f2e464 0%, #caa814 40%, #a07c08 60%, #c29a10 80%, #d6b41c 100%);
+    border: 3px solid #b89010;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4), inset 0 1px 3px rgba(255,255,255,0.4), inset 0 -1px 3px rgba(0,0,0,0.3);
+    user-select: none; transition: transform 0.1s, box-shadow 0.1s;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .euro-coin::before {
+    content:''; position:absolute;
+    width:28px; height:28px; border-radius:50%;
+    background: radial-gradient(circle at 40% 35%, #fff 0%, #dcdcdc 28%, #aaaaaa 68%, #c4c4c4 100%);
+    border:1px solid #aaa;
+  }
+  .euro-coin:active { cursor:grabbing; transform:scale(1.1); }
+  .euro-coin.used { opacity:0.3; cursor:default; transform:none !important; }
+  .euro-label { position:relative; z-index:1; font-family:'Special Elite',cursive; font-size:0.55rem; font-weight:bold; color:#555; text-align:center; line-height:1; pointer-events:none; }
+  .drag-hint { font-family:'Special Elite',cursive; font-size:0.42rem; color:#f5f0e8; background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:1px; letter-spacing:0.5px; text-align:center; }
+
+  /* Ghost euro while dragging */
+  .ghost-euro {
+    position:fixed; width:48px; height:48px; border-radius:50%; pointer-events:none; z-index:9999; display:none;
+    background: radial-gradient(circle at 38% 38%, #f2e464 0%, #caa814 40%, #a07c08 60%, #c29a10 80%, #d6b41c 100%);
+    border:3px solid #b89010; box-shadow:0 4px 12px rgba(0,0,0,0.5);
+    align-items:center; justify-content:center; overflow:hidden;
+  }
+  .ghost-euro::before {
+    content:''; position:absolute;
+    width:28px; height:28px; border-radius:50%;
+    background: radial-gradient(circle at 40% 35%, #fff 0%, #dcdcdc 28%, #aaaaaa 68%, #c4c4c4 100%);
+    border:1px solid #aaa;
+  }
+
+  #uploadInput { display:none; }
+  #captureCanvas { display:none; }
+
+  /* ═══ PAGE 3 ═══ */
+  #page3 {
+    background: #ede7da;
+    background-image:
+      radial-gradient(circle at 15% 85%, rgba(139,100,20,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 85% 15%, rgba(100,130,140,0.05) 0%, transparent 50%);
+  }
+  .developing-scene { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; gap:28px; }
+
+  .dev-booth {
+    width:320px; height:260px;
+    background:linear-gradient(135deg,#888,#aaa,#888);
+    border:3px solid #666; display:flex; flex-direction:column; position:relative;
+    box-shadow:0 16px 50px rgba(0,0,0,0.2);
+  }
+  .dev-top { height:50px; background:#111; border-bottom:3px solid #555; display:flex; align-items:center; justify-content:center; }
+  .dev-top span { font-family:'Special Elite',cursive; color:#f5f0e8; letter-spacing:4px; font-size:0.8rem; }
+  .dev-wood-row { height:20px; position:relative; overflow:hidden; border-top:2px solid #5c4a1e; border-bottom:2px solid #5c4a1e; }
+  .dev-mid { flex:1; background:linear-gradient(90deg,#888,#aaa,#888); display:flex; align-items:center; justify-content:flex-end; padding-right:28px; }
+  .dev-slot-area { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .dev-slot-plate { background:#ccc; border:2px solid #888; padding:4px 8px; font-family:'Special Elite',cursive; font-size:0.4rem; color:#333; letter-spacing:1px; text-align:center; line-height:1.4; }
+  .dev-slot { width:58px; height:100px; background:#0d0d0d; border:3px solid #888; border-radius:2px; position:relative; overflow:hidden; box-shadow:inset 0 0 10px rgba(0,0,0,0.9); }
+  .dsline { position:absolute; background:#333; }
+  .dsl1 { top:0; bottom:0; left:22%; width:2px; }
+  .dsl2 { top:0; bottom:0; right:22%; width:2px; }
+  .dsdiv { left:0; right:0; top:40%; height:2px; }
+
+  .dev-text { font-family:'Special Elite',cursive; color:#666; font-size:0.8rem; letter-spacing:3px; text-align:center; animation:flicker 2s infinite; }
+  @keyframes flicker { 0%,100%{opacity:0.6} 50%{opacity:1} }
+  .click-hint { font-family:'Special Elite',cursive; color:#888; font-size:0.7rem; letter-spacing:2px; display:none; animation:pop 1.5s infinite; }
+  @keyframes pop { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* ═══ PAGE 4 ═══ */
+  #page4 {
+    background: #f5f0e8;
+    background-image: radial-gradient(circle at 8% 92%, rgba(139,100,20,0.07) 0%, transparent 40%), radial-gradient(circle at 92% 8%, rgba(74,107,122,0.07) 0%, transparent 40%);
+  }
+  .final-layout { display:flex; flex-direction:column; align-items:center; gap:22px; padding:20px; }
+  .final-title { font-family:'Playfair Display',serif; font-style:italic; font-size:2rem; color:#1a1a1a; }
+
+  #finalStrip {
+    display:flex; flex-direction:column;
+    border:3px solid #1a1a1a; background:#000; gap:0;
+    box-shadow:8px 8px 30px rgba(0,0,0,0.18);
+  }
+  .fp { width:120px; height:150px; background:#111; border-bottom:3px solid #000; position:relative; overflow:hidden; }
+  .fp:last-child { border-bottom:none; }
+  .fp img { width:100%; height:100%; object-fit:cover; filter:grayscale(100%) contrast(1.2); display:block; }
+  .fp-holes { position:absolute; left:4px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:space-evenly; z-index:2; pointer-events:none; }
+  .hole { width:6px; height:6px; border-radius:50%; background:#000; border:1px solid #333; }
+
+  .final-buttons { display:grid; grid-template-columns:repeat(4,1fr); border:2px solid #1a1a1a; border-radius:2px; overflow:hidden; width:100%; max-width:480px; }
+  .final-btn { background:#f5f0e8; border:none; border-right:1px solid #1a1a1a; padding:12px 8px; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:1px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.15s; }
+  .final-btn:last-child { border-right:none; }
+  .final-btn:hover { background:#1a1a1a; color:#f5f0e8; }
+  .final-btn svg { flex-shrink:0; }
+
+  /* Share modal */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#f5f0e8; border:2px solid #1a1a1a; border-radius:2px; padding:28px 32px; display:flex; flex-direction:column; gap:14px; min-width:290px; box-shadow:8px 8px 0 rgba(0,0,0,0.18); }
+  .modal-box h3 { font-family:'Special Elite',cursive; letter-spacing:2px; font-size:1rem; text-align:center; border-bottom:1px solid #ccc; padding-bottom:10px; }
+  .modal-label { font-family:'Special Elite',cursive; font-size:0.65rem; letter-spacing:1px; }
+  .modal-input { border:1px solid #1a1a1a; background:#fff; padding:7px 10px; font-family:'Courier Prime',monospace; font-size:0.85rem; outline:none; width:100%; }
+  .modal-btns { display:flex; gap:8px; }
+  .modal-btns button { flex:1; background:#1a1a1a; color:#f5f0e8; border:none; padding:9px; font-family:'Special Elite',cursive; font-size:0.7rem; letter-spacing:1px; cursor:pointer; transition:opacity 0.15s; }
+  .modal-btns button:hover { opacity:0.8; }
+  .modal-btns .btn-cancel { background:#f5f0e8; color:#1a1a1a; border:1px solid #1a1a1a; }
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE 1: BOOTH EXTERIOR ══ -->
+<div class="page active" id="page1">
+  <div class="booth-wrapper">
+    <div class="booth-sign"><h1>Photographies</h1></div>
+
+    <div class="booth-body">
+      <div class="booth-left">
+        <div class="booth-panel-top">
+          <div class="panel-title">FOTO</div>
+          <div class="panel-automat">AUTOMAT</div>
+          <div class="film-strip-row">
+            <div class="film-mini">▐▐</div>
+            <div class="film-mini">▐▐</div>
+            <span class="four-label">4</span>
+            <div class="poses-label">
+              <span>POSES</span>
+              <span>=</span>
+              <span>1 EURO</span>
+            </div>
+            <div class="film-mini">▐▐</div>
+            <div class="film-mini">▐▐</div>
+          </div>
+        </div>
+
+        <div class="booth-wood-section wood-texture"></div>
+
+        <div class="coin-slot-area">
+          <div class="photo-slot-outer">
+            <div class="photo-slot-label">PHOTOS<br>DELIVERED<br>HERE IN<br>4 SECONDS</div>
+            <div class="photo-slot-inner">
+              <div class="slot-left-line"></div>
+              <div class="slot-right-line"></div>
+              <div class="photo-slot-divider"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booth-right">
+        <div class="booth-interior">
+          <div class="stool-group">
+            <div class="stool-seat"></div>
+            <div class="stool-leg"></div>
+            <div class="stool-foot"></div>
+          </div>
+        </div>
+        <div class="curtain-container" id="curtainContainer">
+          <div class="curtain-left"></div>
+          <div class="curtain-right"></div>
+        </div>
+        <button class="enter-btn" id="enterBtn" onclick="enterBooth()">ENTER</button>
+      </div>
+    </div>
+
+    <div class="booth-bottom-strip">
+      <div class="bottom-dot"></div><div class="bottom-dot"></div><div class="bottom-dot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 2: CAMERA ══ -->
+<div class="page" id="page2">
+  <div class="camera-booth-frame">
+    <div class="cam-top-panel">
+      <div>
+        <span class="logo-text">FOTO</span>
+        <span class="logo-text logo-big">AUTOMAT</span>
+      </div>
+      <div class="cam-indicator" id="camIndicator"></div>
+    </div>
+    <div class="cam-wood-row wood-texture"></div>
+
+    <div class="cam-main">
+      <div class="camera-view-section">
+        <div class="camera-frame-outer">
+          <div class="camera-frame-inner">
+            <div class="cam-placeholder" id="camPlaceholder">
+              <div class="cam-icon">⬛</div>
+              <p>INSERT EURO TO BEGIN</p>
+            </div>
+            <video id="videoFeed" autoplay playsinline muted></video>
+            <div class="countdown-overlay" id="countdownOverlay"></div>
+            <div class="photo-flash" id="photoFlash"></div>
+            <canvas id="captureCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="cam-buttons">
+          <button class="cam-btn" id="takePhotoBtn" disabled onclick="takeSinglePhoto()">📷 take photo</button>
+          <button class="cam-btn" id="uploadPhotoBtn" disabled onclick="triggerUpload()">⬆ upload photo</button>
+          <input type="file" id="uploadInput" accept="image/*" onchange="handleUpload(event)">
+        </div>
+
+        <div class="status-msg" id="statusMsg">insert a euro to start</div>
+
+        <div class="steps-row">
+          <div class="step-item"><div class="step-num">1</div><div class="step-text">Insert euro coin</div></div>
+          <div class="step-item"><div class="step-num">2</div><div class="step-text">Mix &amp; match — 4 photos total</div></div>
+          <div class="step-item"><div class="step-num">3</div><div class="step-text">Wait for your strip!</div></div>
+        </div>
+      </div>
+
+      <!-- Right wood panel -->
+      <div class="cam-right-panel wood-texture">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div class="progress-label">PHOTOS</div>
+          <div class="progress-dots">
+            <div class="progress-dot" id="dot0"></div>
+            <div class="progress-dot" id="dot1"></div>
+            <div class="progress-dot" id="dot2"></div>
+            <div class="progress-dot" id="dot3"></div>
+          </div>
+        </div>
+
+        <div class="cam-coin-slot" id="coinSlot">
+          <span class="slot-label">INSERT<br>EURO<br>HERE</span>
+          <div class="slot-opening"></div>
+          <div class="coin-ready-msg" id="coinReadyMsg">● READY</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div class="drag-hint">DRAG TO<br>SLOT ↑</div>
+          <div class="euro-coin" id="euroCoin">
+            <span class="euro-label">1<br>€</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3: DEVELOPING ══ -->
+<div class="page" id="page3">
+  <div class="developing-scene">
+    <div class="dev-text" id="devText">DEVELOPING YOUR PHOTOS...</div>
+
+    <div class="dev-booth">
+      <div class="dev-top"><span>FOTO AUTOMAT</span></div>
+      <div class="dev-wood-row wood-texture"></div>
+      <div class="dev-mid">
+        <div class="dev-slot-area">
+          <div class="dev-slot-plate">PHOTOS<br>DELIVERED<br>HERE IN<br>4 SECONDS<br>↓</div>
+          <div class="dev-slot" id="devSlot">
+            <div class="dsline dsl1"></div>
+            <div class="dsline dsl2"></div>
+            <div class="dsline dsdiv"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="click-hint" id="clickHint">↑ CLICK THE STRIP TO VIEW ↑</div>
+  </div>
+</div>
+
+<!-- ══ PAGE 4: FINAL STRIP ══ -->
+<div class="page" id="page4">
+  <div class="final-layout">
+    <div class="final-title">your photostrip!</div>
+
+    <div id="finalStrip">
+      <div class="fp" id="fp0"><div class="fp-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div></div>
+      <div class="fp" id="fp1"><div class="fp-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div></div>
+      <div class="fp" id="fp2"><div class="fp-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div></div>
+      <div class="fp" id="fp3"><div class="fp-holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div></div></div>
+    </div>
+
+    <div class="final-buttons">
+      <!-- Download: arrow + underline -->
+      <button class="final-btn" onclick="downloadStrip()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7.5" y1="1" x2="7.5" y2="10.5"/>
+          <polyline points="3.5,6.5 7.5,10.5 11.5,6.5"/>
+          <line x1="1.5" y1="13.5" x2="13.5" y2="13.5"/>
+        </svg>
+        download
+      </button>
+      <!-- Share: speech bubble -->
+      <button class="final-btn" onclick="openShare()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 9.5A1.5 1.5 0 0111.5 11H3.5L1.5 13V3.5A1.5 1.5 0 013 2h8.5A1.5 1.5 0 0113 3.5v6z"/>
+        </svg>
+        share
+      </button>
+      <!-- Print: printer -->
+      <button class="final-btn" onclick="printStrip()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="6.5" width="10" height="7" rx="1"/>
+          <path d="M2.5 6.5V4a1 1 0 011-1h8a1 1 0 011 1v2.5"/>
+          <line x1="5.5" y1="10" x2="9.5" y2="10"/>
+          <line x1="5.5" y1="12" x2="9.5" y2="12"/>
+          <circle cx="11" cy="8.5" r="0.5" fill="currentColor" stroke="none"/>
+        </svg>
+        print
+      </button>
+      <!-- Restart -->
+      <button class="final-btn" onclick="restart()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1,3.5 1,8 5.5,8"/>
+          <path d="M2 8A6 6 0 1 1 3.5 11.5"/>
+        </svg>
+        restart
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share modal -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-box">
+    <h3>SHARE YOUR STRIP</h3>
+    <label class="modal-label">SEND VIA EMAIL</label>
+    <input class="modal-input" type="email" id="shareEmailInput" placeholder="friend@email.com">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeShare()">Cancel</button>
+      <button onclick="sendEmail()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ghost euro while dragging -->
+<div class="ghost-euro" id="ghostEuro">
+  <span style="position:relative;z-index:1;font-family:'Special Elite',cursive;font-size:0.55rem;font-weight:bold;color:#555;text-align:center;line-height:1;">1<br>€</span>
+</div>
+
+<script>
+let capturedPhotos = [];
+let photoCount = 0;
+let coinInserted = false;
+let stream = null;
+let isTakingPhoto = false;
+
+// ── NAVIGATION ──
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+}
+
+// ── PAGE 1 ──
+function enterBooth() {
+  document.getElementById('enterBtn').style.display = 'none';
+  document.getElementById('curtainContainer').classList.add('booth-open');
+  setTimeout(() => { showPage(2); setupCoinDrag(); }, 1400);
+}
+
+// ── PAGE 2: COIN DRAG ──
+function setupCoinDrag() {
+  const coin = document.getElementById('euroCoin');
+  const slot = document.getElementById('coinSlot');
+  const ghost = document.getElementById('ghostEuro');
+  let dragging = false;
+
+  function onStart(e) {
+    if (coin.classList.contains('used')) return;
+    dragging = true;
+    ghost.style.display = 'flex';
+    onMove(e);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('mouseup', onEnd);
+    document.addEventListener('touchend', onEnd);
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    ghost.style.left = (p.clientX - 24) + 'px';
+    ghost.style.top  = (p.clientY - 24) + 'px';
+    if (e.cancelable) e.preventDefault();
+  }
+  function onEnd(e) {
+    if (!dragging) return;
+    dragging = false;
+    ghost.style.display = 'none';
+    const p = e.changedTouches ? e.changedTouches[0] : e;
+    const r = slot.getBoundingClientRect();
+    if (p.clientX >= r.left && p.clientX <= r.right && p.clientY >= r.top && p.clientY <= r.bottom) {
+      insertCoin();
+      coin.classList.add('used');
+    }
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('mouseup', onEnd);
+    document.removeEventListener('touchend', onEnd);
+  }
+  coin.addEventListener('mousedown', onStart);
+  coin.addEventListener('touchstart', onStart, { passive: true });
+}
+
+function insertCoin() {
+  coinInserted = true;
+  document.getElementById('coinReadyMsg').style.display = 'block';
+  document.getElementById('camIndicator').classList.add('green');
+  document.getElementById('takePhotoBtn').disabled = false;
+  document.getElementById('uploadPhotoBtn').disabled = false;
+  document.getElementById('statusMsg').textContent = 'take or upload — mix & match 4 total';
+  startCamera();
+}
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    const v = document.getElementById('videoFeed');
+    v.srcObject = stream;
+    v.style.display = 'block';
+    document.getElementById('camPlaceholder').style.display = 'none';
+  } catch(e) {
+    document.getElementById('statusMsg').textContent = 'camera unavailable — use upload';
+    document.getElementById('takePhotoBtn').disabled = true;
+  }
+}
+
+// ── TAKE ONE PHOTO ──
+function takeSinglePhoto() {
+  if (!coinInserted || isTakingPhoto || photoCount >= 4) return;
+  isTakingPhoto = true;
+  document.getElementById('takePhotoBtn').disabled = true;
+  document.getElementById('uploadPhotoBtn').disabled = true;
+
+  let cnt = 4;
+  const ov = document.getElementById('countdownOverlay');
+  ov.style.display = 'flex';
+  ov.textContent = cnt;
+
+  const t = setInterval(() => {
+    cnt--;
+    if (cnt > 0) {
+      ov.textContent = cnt;
+    } else {
+      clearInterval(t);
+      ov.style.display = 'none';
+      doCapture();
+    }
+  }, 1000);
+}
+
+function doCapture() {
+  const flash = document.getElementById('photoFlash');
+  flash.classList.add('flash-active');
+  setTimeout(() => flash.classList.remove('flash-active'), 200);
+
+  const v  = document.getElementById('videoFeed');
+  const cv = document.getElementById('captureCanvas');
+  cv.width = 300; cv.height = 400;
+  const ctx = cv.getContext('2d');
+  ctx.save(); ctx.scale(-1, 1);
+  ctx.drawImage(v, -300, 0, 300, 400);
+  ctx.restore();
+
+  applyBW(ctx, 300, 400);
+  capturedPhotos[photoCount] = cv.toDataURL('image/png');
+  markPhoto();
+}
+
+function applyBW(ctx, w, h) {
+  const id = ctx.getImageData(0, 0, w, h);
+  const d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114;
+    d[i] = d[i+1] = d[i+2] = g;
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+function markPhoto() {
+  document.getElementById('dot' + photoCount).classList.add('done');
+  photoCount++;
+  isTakingPhoto = false;
+
+  if (photoCount >= 4) {
+    document.getElementById('statusMsg').textContent = 'all 4 photos ready!';
+    setTimeout(finishCapture, 800);
+  } else {
+    document.getElementById('takePhotoBtn').disabled = false;
+    document.getElementById('uploadPhotoBtn').disabled = false;
+    document.getElementById('statusMsg').textContent = `${photoCount}/4 — keep going!`;
+  }
+}
+
+// ── UPLOAD ONE AT A TIME ──
+function triggerUpload() {
+  if (!coinInserted || isTakingPhoto || photoCount >= 4) return;
+  document.getElementById('uploadInput').click();
+}
+
+function handleUpload(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !coinInserted || photoCount >= 4) return;
+
+  document.getElementById('takePhotoBtn').disabled = true;
+  document.getElementById('uploadPhotoBtn').disabled = true;
+  document.getElementById('statusMsg').textContent = 'loading...';
+
+  const reader = new FileReader();
+  reader.onload = (re) => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = 300; cv.height = 400;
+      const ctx = cv.getContext('2d');
+
+      const ar = img.width / img.height;
+      const tar = 3/4;
+      let sx=0, sy=0, sw=img.width, sh=img.height;
+      if (ar > tar) { sw = img.height * tar; sx = (img.width - sw) / 2; }
+      else          { sh = img.width / tar;  sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 300, 400);
+      applyBW(ctx, 300, 400);
+
+      capturedPhotos[photoCount] = cv.toDataURL('image/png');
+      markPhoto();
+    };
+    img.src = re.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function finishCapture() {
+  isTakingPhoto = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  document.getElementById('statusMsg').textContent = 'developing your strip...';
+  setTimeout(() => { showPage(3); startDeveloping(); }, 600);
+}
+
+// ── PAGE 3 ──
+function startDeveloping() {
+  const slot = document.getElementById('devSlot');
+
+  const strip = document.createElement('div');
+  strip.id = 'emergingStrip';
+  strip.style.cssText = `
+    position:absolute; width:42px; height:0; bottom:0; left:50%;
+    transform:translateX(-50%); z-index:10; cursor:pointer;
+    background:#111; border:1px solid #333; overflow:hidden;
+  `;
+  slot.appendChild(strip);
+
+  let h = 0;
+  const iv = setInterval(() => {
+    h += 2;
+    strip.style.height = h + 'px';
+    if (h >= 85) {
+      clearInterval(iv);
+      document.getElementById('devText').textContent = 'YOUR PHOTOS ARE READY!';
+      document.getElementById('clickHint').style.display = 'block';
+      strip.addEventListener('click', () => { showPage(4); renderStrip(); });
+    }
+  }, 55);
+}
+
+// ── PAGE 4 ──
+function renderStrip() {
+  for (let i = 0; i < 4; i++) {
+    const frame = document.getElementById('fp' + i);
+    frame.querySelectorAll('img').forEach(el => el.remove());
+    if (capturedPhotos[i]) {
+      const img = document.createElement('img');
+      img.src = capturedPhotos[i];
+      const holes = frame.querySelector('.fp-holes');
+      frame.insertBefore(img, holes);
+    }
+  }
+}
+
+// ── DOWNLOAD ──
+function downloadStrip() {
+  const cv = document.createElement('canvas');
+  cv.width = 130; cv.height = 626;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,130,626);
+
+  let done = 0;
+  const total = capturedPhotos.filter(Boolean).length || 1;
+  capturedPhotos.forEach((src, i) => {
+    if (!src) { done++; return; }
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 5, 5 + i*154, 120, 152);
+      done++;
+      if (done === 4) {
+        const a = document.createElement('a');
+        a.download = 'fotoautomat-strip.png';
+        a.href = cv.toDataURL('image/png');
+        a.click();
+      }
+    };
+    img.src = src;
+  });
+  // trigger download even if some slots empty
+  if (capturedPhotos.filter(Boolean).length === 0) {
+    const a = document.createElement('a');
+    a.download = 'fotoautomat-strip.png';
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  }
+}
+
+// ── SHARE ──
+function openShare() { document.getElementById('shareModal').classList.add('open'); }
+function closeShare() { document.getElementById('shareModal').classList.remove('open'); }
+function sendEmail() {
+  const email = document.getElementById('shareEmailInput').value.trim();
+  if (!email) { alert('Please enter an email address.'); return; }
+  const subject = encodeURIComponent('Check out my Foto Automat photostrip!');
+  const body = encodeURIComponent('Hey! I made a photo strip — download it and enjoy!');
+  window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+  closeShare();
+  setTimeout(downloadStrip, 400);
+}
+
+// ── PRINT ──
+function printStrip() {
+  const photos = capturedPhotos.filter(Boolean);
+  if (photos.length === 0) return;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><title>Foto Automat Strip</title>
+  <style>
+    @page{size:portrait;margin:10mm}
+    body{margin:0;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:#fff}
+    .strip{display:flex;flex-direction:column;border:3px solid #000;background:#000;width:120px}
+    .fr{width:120px;height:150px;overflow:hidden;border-bottom:2px solid #000}
+    .fr:last-child{border-bottom:none}
+    .fr img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%) contrast(1.1);display:block}
+  </style></head><body>
+  <div class="strip">${capturedPhotos.map(s => `<div class="fr">${s ? `<img src="${s}">` : ''}</div>`).join('')}</div>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+// ── RESTART ──
+function restart() {
+  capturedPhotos = []; photoCount = 0; coinInserted = false; isTakingPhoto = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+  for (let i=0; i<4; i++) {
+    document.getElementById('dot'+i).classList.remove('done');
+    const f = document.getElementById('fp'+i);
+    f.querySelectorAll('img').forEach(el=>el.remove());
+  }
+  document.getElementById('coinReadyMsg').style.display = 'none';
+  document.getElementById('camIndicator').classList.remove('green');
+  document.getElementById('takePhotoBtn').disabled = true;
+  document.getElementById('uploadPhotoBtn').disabled = true;
+  document.getElementById('statusMsg').textContent = 'insert a euro to start';
+  document.getElementById('euroCoin').classList.remove('used');
+  document.getElementById('videoFeed').style.display = 'none';
+  const ph = document.getElementById('camPlaceholder');
+  ph.style.display = 'flex';
+  ph.querySelector('p').textContent = 'INSERT EURO TO BEGIN';
+  document.getElementById('uploadInput').value = '';
+
+  document.getElementById('curtainContainer').classList.remove('booth-open');
+  document.getElementById('enterBtn').style.display = '';
+
+  const es = document.getElementById('emergingStrip');
+  if (es) es.remove();
+  document.getElementById('devText').textContent = 'DEVELOPING YOUR PHOTOS...';
+  document.getElementById('clickHint').style.display = 'none';
+
+  showPage(1);
+}
+</script>
+</body>
+</html>
